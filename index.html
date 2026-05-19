@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>duru.ai</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    background:#0f0f0f;
+    font-family:Arial;
+}
+
+h2{
+    margin:0;
+    padding:15px;
+    text-align:center;
+    color:white;
+    border-bottom:1px solid #222;
+}
+
+
+ 
+
+#chat{
+    flex:1;
+    overflow-y:auto;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.msg{
+    max-width:80%;
+    padding:8px 10px;
+    border-radius:10px;
+    word-wrap:break-word;
+}
+
+.user{
+    align-self:flex-end;
+    background:#ff4fd8;
+    color:white;
+}
+
+.ai{
+    align-self:flex-start;
+    background:#4aa3ff;
+    color:white;
+}
+
+input{
+    width:calc(100% - 100px);
+    padding:10px;
+    border:none;
+    outline:none;
+}
+
+button{
+    width:90px;
+    border:none;
+    cursor:pointer;
+}
+
+body > div:last-child{
+    display:flex;
+    padding:10px;
+    border-top:1px solid #222;
+    background:#0f0f0f;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Đʉʀʉ♪</h2>
+
+<div id="avatarBox">
+    <img id="avatar" src="normal.png">
+</div>
+
+<div id="chat"></div>
+
+<div>
+    <input id="inp" placeholder="Bir şey yaz..." onkeydown="if(event.key==='Enter') send()">
+    <button onclick="send()">Gönder</button>
+</div>
+
+<script>
+
+let lastReply = "";
+let avatar = document.getElementById("avatar");
+
+/* ================== EKLENDİ: HİKAYELER ================== */
+
+let hikaye1Text = `Okul çıkışı herkes yavaş yavaş dağılıyordu, ama kimse gerçekten gitmiyordu. Bir şeyler bitmiş gibi yapıp etrafta oyalanma evresi.
+
+Cemre: “Şunlara bak, resmen film sahnesi.”
+Duru: “Filmse başrol değilim, ben çıkıyorum.”
+Cemre: “Zaten çıkıyorsun.”
+
+Kaan ve Nisa el eleydi.
+Kaan: “Bugün nereye gidelim?”
+Nisa: “Sana bırakıyorum.”
+Kaan: “Yanlış cevap, yine ben karar verdim.”
+
+Batu biraz önde yürüdü.
+
+Cemre: “Bu çocuk hep sessiz ya.”
+Duru: “Sessiz olanlar genelde sıkıntılıdır.”
+Cemre: “Sen de çok konuşuyorsun.”
+Duru: “Ben güvenliyim.”
+
+İrem Ahmet’in yanında duruyordu. Bir süre ikisi de konuşmadı.
+
+Ahmet: “Elini tutabilir miyim?”
+İrem bir an baktı, sonra yavaşça başını salladı.
+
+İrem: “Tamam.”
+
+Ahmet elini tuttu. Basit, acele etmeyen bir hareketti.
+
+İrem: “Garip değilmiş.”
+Ahmet: “Olmaması lazım.”
+
+Bir süre öyle yürüdüler. Kalabalık, ses, okul çıkışı kaosu… ama onlar biraz ayrıydı.
+
+Ahmet: “Bugün çıkalım mı?”
+İrem: “Nereye?”
+Ahmet: “Bilmiyorum. Yürüyelim, bir yere oturalım. Date gibi.”
+İrem hafif güldü:
+“Date gibi mi?”
+Ahmet: “Evet. Abartısız.”
+
+İrem: “Olur.”
+
+Cemre arkadan bağırdı:
+“İLK DATE OLUYOR HA BUNLAR!”
+Duru: “Bağırma ya.”
+
+Ahmet elini biraz daha sıkı tuttu.
+Ahmet: “Nereye gitmek istersin?”
+İrem: “Sen seç.”
+Ahmet: “Tamam. Sahil gibi bir yer var, oraya gidelim.”
+
+İrem: “Olur.”
+
+Kaan: “Biz de sonra kahveye gideriz.”
+Nisa: “Zaten gidiyoruz.”
+Kaan: “Sen romantizmi öldürüyorsun.”
+
+Batu bir an durdu.
+
+Cemre: “Ne oldu?”
+Batu: “Yok bir şey.”
+
+Duru: “Zaten hiç olmuyor sende.”
+
+Batu hiçbir şey demedi.
+
+İrem ve Ahmet biraz önden yürümeye başladı. El ele.
+
+İrem: “Herkes bakıyor.”
+Ahmet: “Baksınlar.”
+
+İrem: “Utandım.”
+Ahmet: “Alışırsın.”
+
+İrem: “Sen hep böyle net misin?”
+Ahmet: “Evet. Karışıklığı sevmem.”
+
+İrem: “İyiymiş.”
+
+Ahmet: “Date’den sonra dondurma alırız.”
+İrem: “Ben seçerim.”
+Ahmet: “Tamam.”
+
+Arkadan Cemre:
+“BUNLAR ÇOK NORMAL DAVRANIYOR AMA BEN KAYNIYORUM.”
+
+Duru:
+“Ben hiçbir şey hissetmiyorum.”
+
+Kaan:
+“Yalan.”
+
+Ve onlar yürümeye devam etti.
+
+Basit bir gün, basit bir el tutuşu, basit bir “date’e çıkalım.”
+
+Ama okul dediğin yer zaten büyük şeyleri küçük anlara sığdırır.`;
+
+let hikaye2Text = `Sahil tarafına doğru yürüdüler. Hava biraz serindi ama kimse umursamıyordu.
+
+İrem: “Burası güzelmiş.”
+Ahmet: “Daha önce gelmedin mi?”
+İrem: “Hayır. Genelde… okuldan eve.”
+
+Ahmet: “Bugünden sonra değişir.”
+
+İrem bir şey demedi ama gülümsedi. Elini bırakmadı.
+
+Arkada Cemre konuşuyordu:
+“Ben bu çiftin hızına yetişemiyorum.”
+Duru: “Koşma o zaman.”
+Cemre: “Ben koşmuyorum, hayat beni sürüklüyor.”
+
+Kaan ve Nisa biraz geride bir bank gördü.
+
+Kaan: “Buraya oturalım mı?”
+Nisa: “Zaten oturduk.”
+
+Kaan: “Tamam, romantik bank.”
+Nisa: “Sen niye her şeye isim veriyorsun?”
+
+Batu biraz önde yürüdü. Sessizdi. Cemre ona baktı.
+
+Cemre: “Sen niye böyle hep susuyorsun?”
+Batu: “Gerek yok.”
+
+Duru: “En tehlikeli cevap bu.”
+
+Batu hiçbir şey demedi.
+
+Önde İrem ve Ahmet sahile yaklaşmıştı.
+
+Ahmet: “İşte burası.”
+İrem: “Güzelmiş gerçekten.”
+
+Deniz sesi vardı. İnsan kalabalığı vardı ama uzak gibiydi.
+
+Ahmet bankı gösterdi:
+“Buraya oturalım.”
+
+Oturduklarında Ahmet bir an İrem’e baktı.
+
+Ahmet: “İyi misin?”
+İrem: “Evet. Sadece… garip değil artık.”
+
+Ahmet: “İyi.”
+
+İrem: “Sen hep böyle sakin misin?”
+Ahmet: “Sakin değilim. Sadece netim.”
+
+İrem: “Fark var mı?”
+Ahmet: “Var. Sakin insan kararsızdır. Net insan bilir.”
+
+İrem bunu düşündü.
+
+Duru arkadan bağırdı:
+“BEN BU İKİSİNİ FİLM YAPARIM.”
+Cemre: “Yapma.”
+
+Kaan: “Biz de kahve alalım mı?”
+Nisa: “Alalım.”
+
+Batu bankların biraz ilerisinde durdu.
+
+Cemre: “Gel otur.”
+Batu: “Yok.”
+
+Cemre: “Niye?”
+Batu: “İstemiyorum.”
+
+Duru: “Tamam, barut.”
+
+Önde İrem elini biraz gevşetti ama bırakmadı.
+
+İrem: “Bugün… iyi geçti.”
+Ahmet: “Daha yeni başladı.”
+
+İrem: “Ne başladı?”
+Ahmet: “ilişkimiz.”
+
+İrem sessiz kaldı ama yüzü kızardı.
+
+Ahmet: “utandın mı askim.”
+İrem: “utanmadim.”
+
+Ahmet: “iyi.”
+
+Bir süre sadece denize baktılar.
+
+İrem: “Yarın da görüşelim mi?”
+Ahmet: “olur askim.”
+
+İrem: “tamam.”
+Ahmet: “tamam askim.”
+
+İrem gülümsedi.
+
+Arkadan Duru:
+“OOOO cifte kumrular.”
+Cemre: “aynen best ship ya.”
+
+Kaan: “Biz de yarın mı?”
+Nisa: “Sen yine sordun.”
+
+Ve sahil, normal bir günün içinde ilk defa gerçekten “basit” hissediyordu.`;
+
+let hikaye3Text = `Sahilde herkes aynı anda farklı bir evrene geçmiş gibiydi.
+
+
+Berke cemrenin yanında sessizce duruyordu.
+
+Cemre: “Berke, bak şunlara. cok romantikler.”
+Berke: “iyi.”
+Cemre: “biz daha romantigiz ama?.”
+Berke: “evet."
+Cemre: “İrem'de daha çok konuşsun.”
+
+
+Cemre: “İREM!”
+İrem uzaktan döndü:
+“Ne var?”
+Cemre: “Az daha rahat ol, çok kasıyorsun.”
+
+İrem: “Kasmıyorum ben ya.”
+Cemre: “Kaslısın gibi davranıyorsun.”
+
+Ahmet hafif güldü.
+
+Ahmet: “Doğru söylüyor biraz.”
+İrem: “Sen sus.”
+
+Cemre: “Ahmet iyi çocuk. Net. Onayladım.”
+Berke: “Onaylandı.”
+
+Duru arkada kumlara bakıyordu.
+
+Cemre: “Duru gel buraya.”
+Duru: “Niye?”
+Cemre: “Gel dedim.”
+
+Duru geldi.
+
+Cemre: “Sen niye bu kadar sapsal bakıyorsun etrafa?”
+Duru: “Ben sapsal değilim.”
+Cemre: “Bak yine inkar.”
+
+Duru: “Sal ya beni.”
+
+Cemre: “Batu niye direk gibi duruo.”
+Duru: “ne bilim ben”
+Batu uzakta durmuş onlari izliyordu.
+
+Cemre: “Batu! Buraya gel.”
+Batu geldi.
+
+Cemre: “napıon orda.”
+Batu: “napiyim”
+Cemre: “bişe yap işte.”
+Batu: "tm.”
+
+Cemre: “Tamam, klasik NPC.”
+
+Berke: “NPC.”
+Cemre: “Aynen.”
+
+Önde İrem ve Ahmet yürüyordu.
+
+İrem: “Cemre çok karışıyor her şeye.”
+Ahmet: “haklısın askim.”
+
+İrem: “neyse”
+Ahmet: “hm.”
+
+İrem: “Sen niye bu kadar sakinsin?”
+Ahmet: “Ben sakin değilim. Sadece gereksiz şeyi konuşmam.”
+
+İrem: “Ben çok konuşuyor muyum?”
+Ahmet: “Hayır. Sadece fazla düşünüyorsun.”
+
+İrem: “Bu kötü mü?”
+Ahmet: “Değil askim.”
+
+İrem sustu.
+
+Ahmet: “eee.”
+
+İrem bakıp kaçırdı.
+
+Cemre: “BUNLAR YİNE CİDDİLEŞTİ.”
+Duru: “Ben hâlâ anlamadım.”
+Cemre: "sen anlama git Batu"nla takıl."
+Duru: "haklısın biraz ona bulaşayım hehe."
+
+Duru batu'ya bulaşmaya gitti onu ısırmaya calısıyordu galiba.
+
+Batu: "bırak beni manyak karı"
+Duru: " gel lan buraayaa" 
+
+Kaan: “Biz de böyle miyiz?”
+Nisa: “Daha normaliz.”
+
+Ve herkes kendi kaosunda yürüdü date yapılmıstı ve mutlu son :).`;
+
+function setNormal(){
+    avatar.src="normal.png";
+}
+
+function setTyping(){
+    avatar.src="typing.png";
+}
+
+function add(t,c){
+    let d=document.createElement("div");
+    d.className="msg "+c;
+    d.innerText=t;
+    document.getElementById("chat").appendChild(d);
+    document.getElementById("chat").scrollTop =
+        document.getElementById("chat").scrollHeight;
+}
+
+function pick(arr){
+    let r = arr[Math.floor(Math.random()*arr.length)];
+    if(r === lastReply) return pick(arr);
+    lastReply = r;
+    return r;
+}
+
+function send(){
+
+    let inp=document.getElementById("inp");
+    let text=inp.value.trim();
+    if(text==="") return;
+
+    add("Sen: "+text,"user");
+    inp.value="";
+
+    let t=text.toLowerCase();
+
+    setTyping();
+
+    let typingMsg=document.createElement("div");
+    typingMsg.className="msg ai";
+    typingMsg.id="typing";
+    typingMsg.innerText="duru.ai yazıyorr...";
+    document.getElementById("chat").appendChild(typingMsg);
+
+    document.getElementById("chat").scrollTop =
+        document.getElementById("chat").scrollHeight;
+
+    setTimeout(()=>{
+
+        document.getElementById("typing").remove();
+
+        if(t.includes("merhaba|helloo")){
+            add("duru.ai: merhabaa baliimm💗","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("selam|hii")){
+            add("duru.ai: selaamm tatlimm💞","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("rte|recep tayyip Erdoğan")){
+            add("duru.ai: RTEE BABADIR BİZİM İÇİNNN(silivri soguk)","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("ekran süresi") || t.includes("ekran suresi")){
+            add("duru.ai: 22 saat günde😔 ama sana kaç lazım ya👍🏻😊","ai");
+            setNormal();
+            return;
+        }
+
+        if(/ananı|sikerim|babanı|salak|aptal|mal|lan|gerizekalı|sg|orosbu|götveren/.test(t)){
+            add("duru.ai: "+pick([
+                "NEDİİİOO OLUUMM 😱",
+                "öncelikle sakin oluyorsun yoksa belanı skiyoruzz😌",
+                "Şerefatennım Kuze te kutum Zaroke fag Kure şelu Eze te bixapinim xwin ji dev u poze te te Pevajoya reya xwe bikin Eze te bikim kure te derkeve Be meji Benamus Xırremi Ez kuna tenim Zımane te dıtekewe Kuçike  zıkaka Jar buxe Şerefatennım Kuçike zıkaka Dewsa ku bi qasi dinyaye hebe bi qasi guze bihele piçek min hebe Ye ku dil hebe imana wi tune Heger çil zozan li hev bihatana nikanin yeki wek te binin dinyaye",
+                "bende küfür ederim bak doblo sağ ön far🤨"
+            ]),"ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("naber")){
+            add("duru.ai: biz iyi de ekonomiyi sktiler  ya😔","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("harbi|haklısın|cidden")){
+            add("duru.ai: ben her zaman haklıyım aşkoo💅🏻","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("ne diyon|ne dion")){
+            add("duru.ai: sen ne dioonn laa 🤨","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("sus|kes|kouşma")){
+            add("duru.ai: afkur🙄","ai");
+            setNormal();
+            return;
+        }
+
+        if(/\d/.test(t) && /[\+\-\*\/]/.test(t)){
+            add("duru.ai: "+pick([
+                "ya beyinsel sorunların mı var tabikide 31😌",
+                "sonuç geliioo..... sonuuçç 9876543234567😊",
+                "13 yada 22 yada 45 yardım etmeme sevdm🥰"
+            ]),"ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("bosver|boşver|bosvr|siktir et")){
+            add("duru.ai: tm öyle olsn..😔","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("hikaye")){
+            add("duru.ai: hikaye 3 bölümden olusuyor hikaye1 yazarak başlayabilirsiniz sadece rakamı degiserek bölüm degisebilirsiniz.","ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("hikaye1")){
+            add("duru.ai: " + hikaye1Text, "ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("hikaye2")){
+            add("duru.ai: " + hikaye2Text, "ai");
+            setNormal();
+            return;
+        }
+
+        if(t.includes("hikaye3")){
+            add("duru.ai: " + hikaye3Text, "ai");
+            setNormal();
+            return;
+        }
+
+        add("duru.ai: "+pick([
+            "beynim yetmedi ya o kdr zeki deglmm😔",
+            "he",
+            "ay neysee nabeerr",
+            "ney?"
+        ]),"ai");
+
+        setNormal();
+
+    },1200);
+}
+
+</script>
+
+</body>
+</html>
